@@ -34,6 +34,7 @@ workspace "LunaLog" "Modelo C4 da plataforma de logística e rastreamento de ent
             roteirizacao = container "Serviço de Roteirização" "Calcula a melhor sequência de paradas de cada motorista." "Python"
             notificacao = container "Serviço de Notificação" "Avisa o destinatário por SMS, e-mail e WhatsApp." "Python"
             eventos = container "Barramento de Eventos" "Transporta os eventos de entrega entre os serviços." "Kafka" "Fila"
+            cache = container "Cache de Consultas de Entregas" "Armazena o estado recente das entregas para acesso rápido." "Redis" "Cache"
             banco = container "Banco de Entregas" "Estado das entregas e histórico." "PostgreSQL" "Banco"
         }
 
@@ -50,6 +51,7 @@ workspace "LunaLog" "Modelo C4 da plataforma de logística e rastreamento de ent
         lunalog.rastreamento.estado -> lunalog.rastreamento.repositorio "Grava o novo estado" "Chamada de função"
         lunalog.rastreamento.estado -> lunalog.rastreamento.publicador "Anuncia a mudança" "Chamada de função"
         lunalog.rastreamento.repositorio -> lunalog.banco "Lê e grava" "SQL"
+        lunalog.rastreamento.repositorio -> lunalog.cache "Lê e grava" "Redis"
         lunalog.rastreamento.publicador -> lunalog.eventos "Publica eventos" "Kafka"
 
         lunalog.eventos -> lunalog.notificacao "Entrega eventos" "Kafka"
